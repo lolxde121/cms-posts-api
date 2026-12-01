@@ -265,7 +265,7 @@ def upload_cover_image(body: dict, request: Request, cu: User = Depends(require_
     with open(os.path.join(uploads_dir, safe_name), "wb") as f:
         f.write(raw)
 
-    base = str(request.base_url).rstrip("/")
+    base = (os.getenv("PUBLIC_CMS_URL") or str(request.base_url)).rstrip("/")
     return {"url": f"{base}/uploads/{safe_name}"}
 
 
