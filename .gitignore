@@ -1,0 +1,29 @@
+# Entorno virtual y cachés
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secretos: .env.example SÍ se versiona, .env NO
+.env
+.env.*
+!.env.example
+
+# Base de datos local y archivos generados en runtime
+*.db
+*.sqlite3
+dist_static/
+uploads/
+logs/
+
+# El frontend tiene su propio repositorio separado (cms-posts-frontend)
+frontend/
+
+# Artefactos
+dist/
+build/
+*.egg-info/
+.coverage
+htmlcov/

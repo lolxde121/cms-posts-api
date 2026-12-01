@@ -1,0 +1,1003 @@
+%% ============================================================
+%% CONTRATOS DE API — CMS POSTS API (3 servicios)
+%% Documento generado en LaTeX
+%% Compilar con: pdflatex contratos_api.tex
+%% ============================================================
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm}
+
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{tcolorbox}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{lmodern}
+
+% ── Colores ──────────────────────────────────────────────────
+\definecolor{azulcms}{HTML}{1565C0}
+\definecolor{verdebuild}{HTML}{2E7D32}
+\definecolor{naranjametrics}{HTML}{E65100}
+\definecolor{grisclaro}{HTML}{F5F5F5}
+\definecolor{grisoscuro}{HTML}{424242}
+\definecolor{rojo}{HTML}{C62828}
+\definecolor{verde}{HTML}{2E7D32}
+\definecolor{azulclaro}{HTML}{E3F2FD}
+
+% ── Estilos de código ────────────────────────────────────────
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{grisclaro},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.5em,
+  belowskip=0.5em,
+}
+
+% ── Encabezado y pie de página ────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{grisoscuro}{CMS Posts API — Contratos de API}}
+\fancyhead[R]{\small\textcolor{grisoscuro}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Colores de secciones ──────────────────────────────────────
+\titleformat{\section}{\Large\bfseries\color{azulcms}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{grisoscuro}}{}{0em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{}{0em}{}
+
+% ── Columna de tabla centrada con ancho fijo ──────────────────
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% ── Cajas de colores para los 3 servicios ────────────────────
+\tcbuselibrary{skins,breakable}
+\tcbset{
+  cmsbox/.style={colback=azulclaro, colframe=azulcms, fonttitle=\bfseries\color{white},
+    coltitle=white, attach boxed title to top left={xshift=6pt,yshift=-\tcboxedtitleheight/2},
+    boxed title style={colback=azulcms}},
+  buildbox/.style={colback=green!5, colframe=verdebuild, fonttitle=\bfseries\color{white},
+    coltitle=white, attach boxed title to top left={xshift=6pt,yshift=-\tcboxedtitleheight/2},
+    boxed title style={colback=verdebuild}},
+  metricsbox/.style={colback=orange!5, colframe=naranjametrics, fonttitle=\bfseries\color{white},
+    coltitle=white, attach boxed title to top left={xshift=6pt,yshift=-\tcboxedtitleheight/2},
+    boxed title style={colback=naranjametrics}},
+}
+
+% ═══════════════════════════════════════════════════════════════
+\begin{document}
+% ═══════════════════════════════════════════════════════════════
+
+%% ── PORTADA ──────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+
+  {\huge\bfseries CMS Posts API\par}
+  \vspace{0.5cm}
+  {\Large Contratos de API — Tres Servicios REST\par}
+  \vspace{1cm}
+  \hrule height 2pt
+  \vspace{1cm}
+
+  \begin{tcolorbox}[colback=azulclaro, colframe=azulcms, width=0.8\textwidth]
+    \centering
+    \textbf{\textcolor{azulcms}{API 1 · CMS}} \quad Puerto 8000 \\
+    Gestión de contenido (autenticada)
+  \end{tcolorbox}
+
+  \vspace{0.4cm}
+
+  \begin{tcolorbox}[colback=green!5, colframe=verdebuild, width=0.8\textwidth]
+    \centering
+    \textbf{\textcolor{verdebuild}{API 2 · Build}} \quad Puerto 8001 \\
+    Publicación del sitio estático (pública)
+  \end{tcolorbox}
+
+  \vspace{0.4cm}
+
+  \begin{tcolorbox}[colback=orange!5, colframe=naranjametrics, width=0.8\textwidth]
+    \centering
+    \textbf{\textcolor{naranjametrics}{API 3 · Métricas}} \quad Puerto 8002 \\
+    Analítica de visitas
+  \end{tcolorbox}
+
+  \vspace{2cm}
+
+  \begin{tabular}{ll}
+    \textbf{Stack:} & FastAPI, SQLAlchemy 2.0, SQLite, PyJWT, bcrypt, httpx \\
+    \textbf{Versión:} & 1.0.0 \\
+    \textbf{Fecha:} & Noviembre 2026 \\
+    \textbf{Formato fechas:} & ISO 8601 UTC (ej.\@ \texttt{2026-11-05T20:00:00Z}) \\
+  \end{tabular}
+
+  \vfill
+  {\small\textcolor{gray}{Documento de referencia técnica — Uso académico}}
+\end{titlepage}
+
+%% ── ÍNDICE ───────────────────────────────────────────────────
+\tableofcontents
+\newpage
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Arquitectura General}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+El sistema está compuesto por \textbf{tres APIs REST independientes} que comparten una base de
+datos SQLite (\texttt{cms.db}). Cada API tiene su propio proceso, puerto y documentación Swagger.
+
+\subsection{Diagrama de comunicación}
+
+\begin{center}
+\begin{tcolorbox}[colback=grisclaro, colframe=gray, width=\textwidth]
+\begin{verbatim}
+ ┌─────────────────────────────────────────────────────────┐
+ │               CLIENTE (navegador / curl / SDK)          │
+ └────────────┬──────────────────┬──────────────────┬──────┘
+              │                  │                  │
+     Auth +   │       Contenido  │     Tracking     │
+     CRUD      │       público    │     + reportes   │
+              ▼                  ▼                  ▼
+ ┌────────────────┐  ┌────────────────┐  ┌────────────────┐
+ │  API CMS       │  │  API Build     │  │  API Metrics   │
+ │  Puerto 8000   │  │  Puerto 8001   │  │  Puerto 8002   │
+ └───────┬────────┘  └───────┬────────┘  └───────┬────────┘
+         │  rebuild           │  webhook           │
+         └───────────────────►│                   │
+                              │  REBUILD_          │
+                              │  WEBHOOK_URL ──►  │
+         └───────────────────────────────────────►│
+                        cms.db (compartida)
+\end{verbatim}
+\end{tcolorbox}
+\end{center}
+
+\subsection{Responsabilidades de cada API}
+
+\begin{longtable}{L{3cm} C{2.5cm} L{9cm}}
+  \toprule
+  \textbf{API} & \textbf{Puerto} & \textbf{Responsabilidad} \\
+  \midrule
+  \endhead
+  \textcolor{azulcms}{\textbf{CMS}} & 8000 &
+    Autenticación JWT, CRUD de posts (con ciclo de vida BORRADOR→PUBLICADO→ARCHIVADO),
+    autores y categorías. Todos los endpoints requieren token. \\
+  \addlinespace
+  \textcolor{verdebuild}{\textbf{Build}} & 8001 &
+    Sirve contenido público (posts publicados, autores sin email, categorías) al
+    generador de sitios estáticos. Recibe la señal de rebuild del CMS y la retransmite
+    al webhook externo (Netlify, Vercel, etc.). \\
+  \addlinespace
+  \textcolor{naranjametrics}{\textbf{Métricas}} & 8002 &
+    Registra visitas a posts (público, llamado por el sitio estático).
+    Reporta estadísticas: resumen global, posts populares, visitas por categoría y autor
+    (requiere token de admin). \\
+  \bottomrule
+\end{longtable}
+
+\subsection{Formato de errores (común a las 3 APIs)}
+
+Todas las APIs devuelven errores en el mismo formato JSON:
+
+\begin{lstlisting}[language={}]
+{
+  "error": {
+    "code":    "CODIGO_ERROR",
+    "message": "Descripcion legible del error"
+  }
+}
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{C{3cm} C{2.5cm} L{7.5cm}}
+  \toprule
+  \textbf{code} & \textbf{HTTP} & \textbf{Cuándo se usa} \\
+  \midrule
+  \texttt{UNAUTHORIZED} & 401 & Falta token o es inválido/expirado \\
+  \texttt{FORBIDDEN} & 403 & Token válido pero rol insuficiente \\
+  \texttt{NOT\_FOUND} & 404 & Recurso no existe \\
+  \texttt{CONFLICT} & 409 & Regla de negocio violada (slug duplicado, estado incorrecto, etc.) \\
+  \texttt{VALIDATION\_ERROR} & 422 & Datos de entrada inválidos \\
+  \texttt{TIMEOUT} & 504 & La petición tardó más de 5 segundos \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{API 1 — CMS (Puerto 8000)}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\begin{tcolorbox}[cmsbox, title=API CMS · Resumen]
+  \textbf{Base URL:} \texttt{http://localhost:8000} \\
+  \textbf{Autenticación:} JWT Bearer Token (todos los endpoints, excepto \texttt{/health}) \\
+  \textbf{Documentación interactiva:} \texttt{http://localhost:8000/docs} \\
+  \textbf{Arranque:} \texttt{uvicorn api\_cms.main:app --port 8000 --reload}
+\end{tcolorbox}
+
+%% ── AUTENTICACIÓN ────────────────────────────────────────────
+\subsection{Autenticación}
+
+\subsubsection{POST /api/v1/auth/login}
+
+\begin{center}
+\begin{tabular}{L{3cm} L{10cm}}
+  \toprule
+  \multicolumn{2}{l}{\textbf{Descripción:} Autentica un usuario y devuelve un JWT válido 8 horas.} \\
+  \midrule
+  \textbf{Auth requerida:} & No \\
+  \textbf{Roles:} & Ninguno \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Cuerpo de la solicitud (JSON):}
+\begin{lstlisting}[language={}]
+{
+  "email":    "admin@test.com",   // string, requerido
+  "password": "Test1234!"         // string, requerido
+}
+\end{lstlisting}
+
+\textbf{Respuesta exitosa — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type":   "bearer"
+}
+\end{lstlisting}
+
+\textbf{Errores posibles:} 401 (credenciales incorrectas), 422 (campos faltantes).
+
+\textbf{Uso del token en peticiones posteriores:}
+\begin{lstlisting}[language={}]
+Authorization: Bearer <access_token>
+\end{lstlisting}
+
+%% ── POSTS ────────────────────────────────────────────────────
+\subsection{Posts (admin)}
+
+\subsubsection{Ciclo de vida de un post}
+
+Los posts siguen un flujo de estados estricto. Las transiciones \textbf{solo} ocurren
+con los endpoints dedicados (\texttt{/publish}, \texttt{/unpublish}, \texttt{/archive});
+el endpoint \texttt{PUT} nunca puede cambiar el estado.
+
+\[
+\text{BORRADOR} \xrightarrow{/publish} \text{PUBLICADO} \xrightarrow{/archive} \text{ARCHIVADO (terminal)}
+\]
+\[
+\text{PUBLICADO} \xrightarrow{/unpublish} \text{BORRADOR}
+\]
+
+\subsubsection{Tabla de endpoints de Posts}
+
+\begin{longtable}{L{1.5cm} L{5.5cm} C{2cm} L{4.5cm}}
+  \toprule
+  \textbf{Método} & \textbf{Ruta} & \textbf{Status} & \textbf{Descripción} \\
+  \midrule
+  \endhead
+  POST & \texttt{/api/v1/admin/posts} & 201 & Crear post (estado: BORRADOR) \\
+  PUT & \texttt{/api/v1/admin/posts/\{id\}} & 200 & Editar (no cambia estado) \\
+  POST & \texttt{/api/v1/admin/posts/\{id\}/publish} & 200 & BORRADOR $\to$ PUBLICADO \\
+  POST & \texttt{/api/v1/admin/posts/\{id\}/unpublish} & 200 & PUBLICADO $\to$ BORRADOR \\
+  POST & \texttt{/api/v1/admin/posts/\{id\}/archive} & 200 & PUBLICADO $\to$ ARCHIVADO \\
+  DELETE & \texttt{/api/v1/admin/posts/\{id\}} & 204 & Eliminar (solo BORRADOR sin historial) \\
+  GET & \texttt{/api/v1/admin/posts} & 200 & Listar todos (paginado, filtrable) \\
+  GET & \texttt{/api/v1/admin/posts/\{id\}} & 200 & Ver detalle completo \\
+  \bottomrule
+\end{longtable}
+
+\subsubsection{POST /api/v1/admin/posts — Crear post}
+
+\textbf{Cuerpo de la solicitud:}
+\begin{lstlisting}[language={}]
+{
+  "titulo":       "Mi primer post",         // string 5-150 chars, requerido
+  "slug":         "mi-primer-post",         // string max 160 chars, regex ^[a-z0-9]+(?:-[a-z0-9]+)*$
+  "cuerpo":       "Contenido del post...",  // string 1-50000 chars, requerido
+  "autor_id":     1,                        // integer, debe existir en DB
+  "categoria_id": 1                         // integer, debe existir en DB
+}
+\end{lstlisting}
+
+\textbf{Respuesta — 201 Created:}
+\begin{lstlisting}[language={}]
+{
+  "post_id":    7,
+  "estado":     "BORRADOR",
+  "slug":       "mi-primer-post",
+  "creado_en":  "2026-11-05T20:00:00Z"
+}
+\end{lstlisting}
+
+\textbf{Errores:}
+
+\begin{tabular}{C{2cm} L{11cm}}
+  \toprule
+  \textbf{Status} & \textbf{Causa} \\
+  \midrule
+  409 & Slug ya existe en la BD \\
+  422 & titulo $<5$ o $>150$ chars; cuerpo vacío; slug con formato incorrecto; autor\_id o categoria\_id inexistentes \\
+  401 & Sin token o token inválido \\
+  \bottomrule
+\end{tabular}
+
+\subsubsection{PUT /api/v1/admin/posts/\{post\_id\} — Editar post}
+
+\textbf{Cuerpo de la solicitud (todos los campos son opcionales):}
+\begin{lstlisting}[language={}]
+{
+  "titulo":       "Nuevo título",   // string 5-150 chars (opcional)
+  "cuerpo":       "Nuevo cuerpo",   // string 1-50000 chars (opcional)
+  "autor_id":     2,                // integer (opcional)
+  "categoria_id": 3                 // integer (opcional)
+  // NOTA: "slug" y "estado" NO se aceptan (ver errores abajo)
+}
+\end{lstlisting}
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "post_id":       7,
+  "estado":        "BORRADOR",
+  "actualizado_en":"2026-11-05T20:05:00Z"
+}
+\end{lstlisting}
+
+\textbf{Errores específicos:}
+
+\begin{tabular}{C{2cm} L{11cm}}
+  \toprule
+  \textbf{Status} & \textbf{Causa} \\
+  \midrule
+  404 & Post no encontrado \\
+  409 & Post en estado ARCHIVADO (terminal) \\
+  409 & Se intenta enviar el campo \texttt{slug} \\
+  422 & Se intenta enviar el campo \texttt{estado} \\
+  422 & Post PUBLICADO quedaría con titulo o cuerpo vacío \\
+  422 & autor\_id o categoria\_id no existen \\
+  \bottomrule
+\end{tabular}
+
+\textbf{Efecto secundario:} Si el post está PUBLICADO, dispara rebuild al API Build.
+
+\subsubsection{POST /api/v1/admin/posts/\{post\_id\}/publish}
+
+\textbf{Sin cuerpo de solicitud.}
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "post_id":      7,
+  "estado":       "PUBLICADO",
+  "publicado_en": "2026-11-05T20:10:00Z"
+}
+\end{lstlisting}
+
+\textbf{Notas:} \texttt{publicado\_en} solo se asigna la primera vez que se publica.
+Las veces siguientes (si se despublica y vuelve a publicar) conserva la fecha original.
+
+\textbf{Errores:} 404 (no existe), 409 (estado $\neq$ BORRADOR), 422 (titulo o cuerpo vacíos).
+\textbf{Efecto secundario:} Dispara rebuild.
+
+\subsubsection{DELETE /api/v1/admin/posts/\{post\_id\}}
+
+\textbf{Regla de eliminación:} Solo se puede eliminar un post que cumpla \textbf{ambas} condiciones:
+\begin{enumerate}
+  \item Estado actual: \texttt{BORRADOR}
+  \item Nunca fue publicado: \texttt{publicado\_en IS NULL}
+\end{enumerate}
+
+\textbf{Errores:} 404, 409 (estado PUBLICADO o ARCHIVADO), 409 (tuvo visibilidad pública).
+\textbf{Respuesta exitosa:} 204 No Content (sin cuerpo).
+
+\subsubsection{GET /api/v1/admin/posts — Listar posts}
+
+\textbf{Parámetros de query:}
+
+\begin{tabular}{L{3cm} C{2cm} L{8cm}}
+  \toprule
+  \textbf{Parámetro} & \textbf{Default} & \textbf{Descripción} \\
+  \midrule
+  \texttt{page} & 1 & Número de página (mínimo 1) \\
+  \texttt{limit} & 20 & Resultados por página (1-100) \\
+  \texttt{estado} & — & Filtrar: \texttt{BORRADOR}, \texttt{PUBLICADO} o \texttt{ARCHIVADO} \\
+  \texttt{autor\_id} & — & Filtrar por ID de autor \\
+  \texttt{categoria\_id} & — & Filtrar por ID de categoría \\
+  \bottomrule
+\end{tabular}
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "items": [
+    {
+      "post_id":       7,
+      "titulo":        "Mi primer post",
+      "slug":          "mi-primer-post",
+      "estado":        "PUBLICADO",
+      "autor_id":      1,
+      "categoria_id":  1,
+      "actualizado_en":"2026-11-05T20:05:00Z"
+    }
+  ],
+  "total_items": 1
+}
+\end{lstlisting}
+
+%% ── AUTORES (CMS) ────────────────────────────────────────────
+\subsection{Autores (admin)}
+
+\begin{longtable}{L{1.5cm} L{5.5cm} C{2cm} L{4.5cm}}
+  \toprule
+  \textbf{Método} & \textbf{Ruta} & \textbf{Status} & \textbf{Descripción} \\
+  \midrule
+  \endhead
+  POST & \texttt{/api/v1/admin/authors} & 201 & Crear autor \\
+  PUT & \texttt{/api/v1/admin/authors/\{id\}} & 200 & Actualizar autor \\
+  DELETE & \texttt{/api/v1/admin/authors/\{id\}} & 204 & Eliminar (solo ADMIN) \\
+  GET & \texttt{/api/v1/admin/authors/\{id\}} & 200 & Ver autor (con email) \\
+  GET & \texttt{/api/v1/admin/authors} & 200 & Listar (paginado, con email) \\
+  \bottomrule
+\end{longtable}
+
+\textbf{Cuerpo de creación (POST):}
+\begin{lstlisting}[language={}]
+{
+  "nombre": "Ana García",           // string 2-100 chars, requerido
+  "email":  "ana@ejemplo.com",      // string max 254, formato válido, requerido
+  "bio":    "Escritora técnica."    // string max 500, opcional
+}
+\end{lstlisting}
+
+\textbf{Respuesta de creación — 201:}
+\begin{lstlisting}[language={}]
+{
+  "autor_id": 1,
+  "nombre":   "Ana García",
+  "email":    "ana@ejemplo.com",
+  "bio":      "Escritora técnica.",
+  "creado_en":"2026-11-05T20:00:00Z"
+}
+\end{lstlisting}
+
+\textbf{Reglas especiales:}
+\begin{itemize}
+  \item \textbf{DELETE} solo disponible para rol \texttt{ADMIN}. EDITOR recibe 403.
+  \item No se puede eliminar un autor con posts asociados (cualquier estado) $\to$ 409.
+  \item El email es único; enviarlo en PUT conflicta si ya pertenece a otro $\to$ 409.
+\end{itemize}
+
+%% ── CATEGORÍAS (CMS) ─────────────────────────────────────────
+\subsection{Categorías (admin)}
+
+\begin{longtable}{L{1.5cm} L{5.5cm} C{2cm} L{4.5cm}}
+  \toprule
+  \textbf{Método} & \textbf{Ruta} & \textbf{Status} & \textbf{Descripción} \\
+  \midrule
+  \endhead
+  POST & \texttt{/api/v1/admin/categories} & 201 & Crear categoría \\
+  PUT & \texttt{/api/v1/admin/categories/\{id\}} & 200 & Actualizar nombre (slug inmutable) \\
+  DELETE & \texttt{/api/v1/admin/categories/\{id\}} & 204 & Eliminar (solo ADMIN) \\
+  GET & \texttt{/api/v1/admin/categories/\{id\}} & 200 & Ver categoría \\
+  GET & \texttt{/api/v1/admin/categories} & 200 & Listar (paginado) \\
+  \bottomrule
+\end{longtable}
+
+\textbf{Cuerpo de creación (POST):}
+\begin{lstlisting}[language={}]
+{
+  "nombre": "Tecnología",   // string 2-60 chars, requerido, único (case-insensitive)
+  "slug":   "tecnologia"    // string max 80, regex ^[a-z0-9]+(?:-[a-z0-9]+)*$, único
+}
+\end{lstlisting}
+
+\textbf{Reglas especiales:}
+\begin{itemize}
+  \item El \textbf{slug es inmutable}: enviarlo en PUT $\to$ 409 CONFLICT.
+  \item El \textbf{nombre es único} sin distinguir mayúsculas (\texttt{ilike}).
+  \item \textbf{DELETE} solo ADMIN; falla con 409 si hay posts asociados.
+\end{itemize}
+
+\newpage
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{API 2 — Build / Sitio Estático (Puerto 8001)}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\begin{tcolorbox}[buildbox, title=API Build · Resumen]
+  \textbf{Base URL:} \texttt{http://localhost:8001} \\
+  \textbf{Autenticación:} Sin autenticación (todos los endpoints son públicos) \\
+  \textbf{Documentación interactiva:} \texttt{http://localhost:8001/docs} \\
+  \textbf{Arranque:} \texttt{uvicorn api\_build.main:app --port 8001 --reload}
+\end{tcolorbox}
+
+Esta API es consumida principalmente por el \textbf{generador de sitios estáticos}
+(Gatsby, Next.js, Hugo, etc.) durante el proceso de build y por la \textbf{API CMS}
+para disparar el rebuild.
+
+\subsection{Contenido público}
+
+\subsubsection{Tabla de endpoints públicos}
+
+\begin{longtable}{L{1.5cm} L{5.5cm} C{2cm} L{4.5cm}}
+  \toprule
+  \textbf{Método} & \textbf{Ruta} & \textbf{Status} & \textbf{Descripción} \\
+  \midrule
+  \endhead
+  GET & \texttt{/api/v1/posts} & 200 & Posts PUBLICADOS (con autor y categoría) \\
+  GET & \texttt{/api/v1/posts/\{slug\}} & 200 & Post por slug (solo PUBLICADO) \\
+  GET & \texttt{/api/v1/authors} & 200 & Autores (sin email) \\
+  GET & \texttt{/api/v1/authors/\{id\}} & 200 & Autor por ID (sin email) \\
+  GET & \texttt{/api/v1/categories} & 200 & Categorías \\
+  GET & \texttt{/api/v1/categories/\{slug\}} & 200 & Categoría por slug \\
+  \bottomrule
+\end{longtable}
+
+\subsubsection{GET /api/v1/posts — Listar posts publicados}
+
+\textbf{Parámetros:} \texttt{page} (default 1), \texttt{limit} (1-100, default 20),
+\texttt{categoria\_id} (opcional), \texttt{autor\_id} (opcional).
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "items": [
+    {
+      "post_id":    7,
+      "titulo":     "Mi primer post",
+      "slug":       "mi-primer-post",
+      "cuerpo":     "Contenido del post...",
+      "autor": {
+        "autor_id": 1,
+        "nombre":   "Ana García"
+        // email nunca se expone en endpoints publicos
+      },
+      "categoria": {
+        "categoria_id": 1,
+        "nombre":       "Tecnología",
+        "slug":         "tecnologia"
+      },
+      "publicado_en": "2026-11-05T20:10:00Z"
+    }
+  ],
+  "total_items": 1
+}
+\end{lstlisting}
+
+\textbf{Orden:} descendente por \texttt{publicado\_en} (más reciente primero).
+
+\subsubsection{GET /api/v1/posts/\{slug\} — Post por slug}
+
+\textbf{Regla de privacidad:} Devuelve \textbf{404} tanto si el post no existe como si existe pero
+no está en estado \texttt{PUBLICADO}. Esto protege la existencia de borradores y archivados.
+
+\textbf{Respuesta — 200 OK:} idéntica a un elemento del listado.
+
+\subsubsection{GET /api/v1/authors/\{id\} — Autor público}
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "autor_id": 1,
+  "nombre":   "Ana García",
+  "bio":      "Escritora técnica con 10 años de experiencia."
+  // SIN campo "email" (proteccion de PII)
+}
+\end{lstlisting}
+
+\subsection{Endpoints de construcción}
+
+\subsubsection{POST /api/v1/build/trigger — Disparar rebuild}
+
+Recibe la señal de la API CMS y ejecuta el rebuild del sitio estático en segundo plano.
+
+\textbf{Sin cuerpo de solicitud.}
+
+\textbf{Respuesta — 200 OK (inmediata):}
+\begin{lstlisting}[language={}]
+{
+  "message": "Rebuild iniciado en segundo plano",
+  "status":  "accepted"
+}
+\end{lstlisting}
+
+\textbf{Comportamiento:}
+\begin{enumerate}
+  \item Responde \textbf{inmediatamente} con 200 (no espera al webhook externo).
+  \item En segundo plano, hace \texttt{POST} a \texttt{REBUILD\_WEBHOOK\_URL}.
+  \item Si la URL no está configurada, imprime en consola y guarda estado \texttt{sin\_url}.
+  \item Si el webhook falla, registra el error pero \textbf{no rompe ninguna petición}.
+\end{enumerate}
+
+\subsubsection{GET /api/v1/build/status — Estado del último rebuild}
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "disparado_en": "2026-11-05T20:10:00Z",
+  "resultado":    "ok:200"   // o "sin_url" o "error:..."
+}
+\end{lstlisting}
+
+\newpage
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{API 3 — Métricas (Puerto 8002)}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\begin{tcolorbox}[metricsbox, title=API Métricas · Resumen]
+  \textbf{Base URL:} \texttt{http://localhost:8002} \\
+  \textbf{Autenticación:} Tracking público; reportes requieren JWT (admin/editor) \\
+  \textbf{Documentación interactiva:} \texttt{http://localhost:8002/docs} \\
+  \textbf{Arranque:} \texttt{uvicorn api\_metrics.main:app --port 8002 --reload}
+\end{tcolorbox}
+
+\subsection{Tabla de endpoints}
+
+\begin{longtable}{L{1.5cm} L{6cm} C{2cm} L{4cm}}
+  \toprule
+  \textbf{Método} & \textbf{Ruta} & \textbf{Auth} & \textbf{Descripción} \\
+  \midrule
+  \endhead
+  POST & \texttt{/api/v1/metrics/track/\{slug\}} & No & Registrar visita \\
+  GET & \texttt{/api/v1/metrics/summary} & Admin/Editor & Resumen global \\
+  GET & \texttt{/api/v1/metrics/popular} & Admin/Editor & Posts más visitados \\
+  GET & \texttt{/api/v1/metrics/posts/\{id\}} & Admin/Editor & Métricas de un post \\
+  GET & \texttt{/api/v1/metrics/by-category} & Admin/Editor & Por categoría \\
+  GET & \texttt{/api/v1/metrics/by-author} & Admin/Editor & Por autor \\
+  \bottomrule
+\end{longtable}
+
+\subsection{POST /api/v1/metrics/track/\{slug\} — Registrar visita}
+
+Llamado por el sitio estático cuando un usuario carga una página de post.
+
+\textbf{Sin cuerpo de solicitud.} El header \texttt{User-Agent} y el IP se toman del request.
+
+\textbf{Privacidad:} El IP nunca se almacena; se guarda su hash SHA-256 (anonimizado).
+
+\textbf{Respuesta — 201 Created:}
+\begin{lstlisting}[language={}]
+{
+  "registrado":    true,
+  "post_slug":     "mi-primer-post",
+  "total_visitas": 42,
+  "registrado_en": "2026-11-05T20:15:00Z"
+}
+\end{lstlisting}
+
+\textbf{Errores:} 404 si el post no existe o no está publicado.
+
+\subsection{GET /api/v1/metrics/summary — Resumen global}
+
+\textbf{Requiere:} JWT de admin o editor.
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "total_visitas":    1250,
+  "visitas_hoy":      38,
+  "visitas_7_dias":   210,
+  "visitas_30_dias":  890,
+  "posts_publicados": 12
+}
+\end{lstlisting}
+
+\subsection{GET /api/v1/metrics/popular — Posts más visitados}
+
+\textbf{Parámetros:} \texttt{limit} (1-50, default 10).
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "items": [
+    {
+      "post_id": 3,
+      "titulo":  "SQLAlchemy 2.0: Guia de inicio rapido",
+      "slug":    "sqlalchemy-2-guia-inicio",
+      "estado":  "PUBLICADO",
+      "visitas": 523
+    }
+  ]
+}
+\end{lstlisting}
+
+\subsection{GET /api/v1/metrics/posts/\{post\_id\} — Métricas de un post}
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "post_id":       3,
+  "titulo":        "SQLAlchemy 2.0: Guia de inicio rapido",
+  "slug":          "sqlalchemy-2-guia-inicio",
+  "total_visitas": 523,
+  "visitas_hoy":   12,
+  "visitas_30_dias":180,
+  "ultimas_visitas": [
+    { "viewed_at": "2026-11-05T20:14:00Z" },
+    { "viewed_at": "2026-11-05T20:12:00Z" }
+  ]
+}
+\end{lstlisting}
+
+\subsection{GET /api/v1/metrics/by-category}
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "items": [
+    { "categoria_id": 1, "nombre": "Tecnología",
+      "slug": "tecnologia", "visitas": 780 },
+    { "categoria_id": 2, "nombre": "Diseno",
+      "slug": "diseno",     "visitas": 310 }
+  ]
+}
+\end{lstlisting}
+
+\subsection{GET /api/v1/metrics/by-author}
+
+\textbf{Respuesta — 200 OK:}
+\begin{lstlisting}[language={}]
+{
+  "items": [
+    { "autor_id": 1, "nombre": "Ana García",    "visitas": 650 },
+    { "autor_id": 2, "nombre": "Carlos López",  "visitas": 420 }
+  ]
+}
+\end{lstlisting}
+
+\newpage
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Modelos de Base de Datos}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+Todas las APIs comparten el archivo \texttt{cms.db} (SQLite). Las tablas son:
+
+\subsection{Tabla users}
+\begin{center}
+\begin{tabular}{L{3cm} L{3cm} L{7cm}}
+  \toprule
+  \textbf{Campo} & \textbf{Tipo} & \textbf{Restricciones} \\
+  \midrule
+  id & INTEGER & PK, autoincrement \\
+  email & VARCHAR(254) & UNIQUE, NOT NULL, indexed \\
+  password\_hash & VARCHAR(255) & NOT NULL (bcrypt) \\
+  rol & ENUM & \texttt{ADMIN} o \texttt{EDITOR} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Tabla authors}
+\begin{center}
+\begin{tabular}{L{3cm} L{3cm} L{7cm}}
+  \toprule
+  \textbf{Campo} & \textbf{Tipo} & \textbf{Restricciones} \\
+  \midrule
+  id & INTEGER & PK, autoincrement \\
+  nombre & VARCHAR(100) & NOT NULL \\
+  email & VARCHAR(254) & UNIQUE, NOT NULL, indexed \\
+  bio & VARCHAR(500) & nullable \\
+  creado\_en & DATETIME & NOT NULL, default=utcnow \\
+  actualizado\_en & DATETIME & NOT NULL, auto-update \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Tabla categories}
+\begin{center}
+\begin{tabular}{L{3cm} L{3cm} L{7cm}}
+  \toprule
+  \textbf{Campo} & \textbf{Tipo} & \textbf{Restricciones} \\
+  \midrule
+  id & INTEGER & PK, autoincrement \\
+  nombre & VARCHAR(60) & NOT NULL \\
+  slug & VARCHAR(80) & UNIQUE, NOT NULL, indexed \\
+  creado\_en & DATETIME & NOT NULL, default=utcnow \\
+  actualizado\_en & DATETIME & NOT NULL, auto-update \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Tabla posts}
+\begin{center}
+\begin{tabular}{L{3cm} L{3cm} L{7cm}}
+  \toprule
+  \textbf{Campo} & \textbf{Tipo} & \textbf{Restricciones} \\
+  \midrule
+  id & INTEGER & PK, autoincrement \\
+  titulo & VARCHAR(150) & NOT NULL \\
+  slug & VARCHAR(160) & UNIQUE, NOT NULL, indexed \\
+  cuerpo & TEXT & NOT NULL \\
+  estado & ENUM & \texttt{BORRADOR / PUBLICADO / ARCHIVADO}, default BORRADOR \\
+  autor\_id & INTEGER & FK $\to$ authors.id, NOT NULL \\
+  categoria\_id & INTEGER & FK $\to$ categories.id, NOT NULL \\
+  creado\_en & DATETIME & NOT NULL, default=utcnow \\
+  actualizado\_en & DATETIME & NOT NULL, auto-update \\
+  publicado\_en & DATETIME & nullable, solo se asigna la primera vez \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Tabla page\_views (nueva — API Métricas)}
+\begin{center}
+\begin{tabular}{L{3cm} L{3cm} L{7cm}}
+  \toprule
+  \textbf{Campo} & \textbf{Tipo} & \textbf{Restricciones} \\
+  \midrule
+  id & INTEGER & PK, autoincrement \\
+  post\_id & INTEGER & FK $\to$ posts.id, NOT NULL \\
+  post\_slug & VARCHAR(160) & NOT NULL, indexed (desnormalizado) \\
+  viewed\_at & DATETIME & NOT NULL, default=utcnow, indexed \\
+  ip\_hash & VARCHAR(64) & nullable (SHA-256 del IP, anonimizado) \\
+  user\_agent & VARCHAR(200) & nullable \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Guía de Arranque}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Requisitos}
+
+\begin{itemize}
+  \item Python 3.11 o superior
+  \item Entorno virtual activado (\texttt{.venv})
+  \item Archivo \texttt{.env} con \texttt{SECRET\_KEY} configurada
+\end{itemize}
+
+\subsection{Comandos para correr las 3 APIs}
+
+Abrir \textbf{tres terminales}, una por API:
+
+\begin{lstlisting}[language=bash]
+# Terminal 1 — API CMS (gestor de contenido)
+uvicorn api_cms.main:app --port 8000 --reload
+
+# Terminal 2 — API Build (sitio estatico)
+uvicorn api_build.main:app --port 8001 --reload
+
+# Terminal 3 — API Metricas (analitica)
+uvicorn api_metrics.main:app --port 8002 --reload
+\end{lstlisting}
+
+\subsection{Cargar datos de ejemplo}
+
+\begin{lstlisting}[language=bash]
+python seed.py
+\end{lstlisting}
+
+\subsection{Documentación Swagger de cada API}
+
+\begin{itemize}
+  \item API CMS: \url{http://localhost:8000/docs}
+  \item API Build: \url{http://localhost:8001/docs}
+  \item API Métricas: \url{http://localhost:8002/docs}
+\end{itemize}
+
+\subsection{Health checks}
+
+\begin{lstlisting}[language=bash]
+curl http://localhost:8000/health
+# {"status":"ok","api":"cms","puerto":8000}
+
+curl http://localhost:8001/health
+# {"status":"ok","api":"build","puerto":8001}
+
+curl http://localhost:8002/health
+# {"status":"ok","api":"metrics","puerto":8002}
+\end{lstlisting}
+
+\subsection{Flujo de trabajo típico}
+
+\begin{enumerate}
+  \item \textbf{Login} en la API CMS: \texttt{POST :8000/api/v1/auth/login}
+  \item \textbf{Crear} categoría, autor y post (CMS).
+  \item \textbf{Publicar} el post (CMS): esto llama a \texttt{:8001/api/v1/build/trigger}.
+  \item El \textbf{sitio estático} consume \texttt{:8001/api/v1/posts} para rebuildearse.
+  \item Al servir la página, el sitio llama \texttt{POST :8002/api/v1/metrics/track/\{slug\}}.
+  \item El admin ve estadísticas en \texttt{GET :8002/api/v1/metrics/summary}.
+\end{enumerate}
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\section{Resumen de todos los endpoints}
+%% ═══════════════════════════════════════════════════════════════════════════
+
+\begin{longtable}{L{1.2cm} L{6.5cm} C{1.8cm} C{1.8cm} L{2cm}}
+  \toprule
+  \textbf{M.} & \textbf{Ruta} & \textbf{Puerto} & \textbf{Status} & \textbf{Auth} \\
+  \midrule
+  \endhead
+  \multicolumn{5}{l}{\textbf{Autenticación}} \\
+  POST & /api/v1/auth/login & 8000 & 200 & No \\
+  \addlinespace
+  \multicolumn{5}{l}{\textbf{CMS · Posts}} \\
+  POST & /api/v1/admin/posts & 8000 & 201 & Token \\
+  PUT & /api/v1/admin/posts/\{id\} & 8000 & 200 & Token \\
+  POST & /api/v1/admin/posts/\{id\}/publish & 8000 & 200 & Token \\
+  POST & /api/v1/admin/posts/\{id\}/unpublish & 8000 & 200 & Token \\
+  POST & /api/v1/admin/posts/\{id\}/archive & 8000 & 200 & Token \\
+  DELETE & /api/v1/admin/posts/\{id\} & 8000 & 204 & Token \\
+  GET & /api/v1/admin/posts & 8000 & 200 & Token \\
+  GET & /api/v1/admin/posts/\{id\} & 8000 & 200 & Token \\
+  \addlinespace
+  \multicolumn{5}{l}{\textbf{CMS · Autores}} \\
+  POST & /api/v1/admin/authors & 8000 & 201 & Token \\
+  PUT & /api/v1/admin/authors/\{id\} & 8000 & 200 & Token \\
+  DELETE & /api/v1/admin/authors/\{id\} & 8000 & 204 & Solo Admin \\
+  GET & /api/v1/admin/authors/\{id\} & 8000 & 200 & Token \\
+  GET & /api/v1/admin/authors & 8000 & 200 & Token \\
+  \addlinespace
+  \multicolumn{5}{l}{\textbf{CMS · Categorías}} \\
+  POST & /api/v1/admin/categories & 8000 & 201 & Token \\
+  PUT & /api/v1/admin/categories/\{id\} & 8000 & 200 & Token \\
+  DELETE & /api/v1/admin/categories/\{id\} & 8000 & 204 & Solo Admin \\
+  GET & /api/v1/admin/categories/\{id\} & 8000 & 200 & Token \\
+  GET & /api/v1/admin/categories & 8000 & 200 & Token \\
+  \addlinespace
+  \multicolumn{5}{l}{\textbf{Build · Contenido público}} \\
+  GET & /api/v1/posts & 8001 & 200 & No \\
+  GET & /api/v1/posts/\{slug\} & 8001 & 200 & No \\
+  GET & /api/v1/authors & 8001 & 200 & No \\
+  GET & /api/v1/authors/\{id\} & 8001 & 200 & No \\
+  GET & /api/v1/categories & 8001 & 200 & No \\
+  GET & /api/v1/categories/\{slug\} & 8001 & 200 & No \\
+  \addlinespace
+  \multicolumn{5}{l}{\textbf{Build · Construcción}} \\
+  POST & /api/v1/build/trigger & 8001 & 200 & No* \\
+  GET & /api/v1/build/status & 8001 & 200 & No \\
+  \addlinespace
+  \multicolumn{5}{l}{\textbf{Métricas}} \\
+  POST & /api/v1/metrics/track/\{slug\} & 8002 & 201 & No \\
+  GET & /api/v1/metrics/summary & 8002 & 200 & Token \\
+  GET & /api/v1/metrics/popular & 8002 & 200 & Token \\
+  GET & /api/v1/metrics/posts/\{id\} & 8002 & 200 & Token \\
+  GET & /api/v1/metrics/by-category & 8002 & 200 & Token \\
+  GET & /api/v1/metrics/by-author & 8002 & 200 & Token \\
+  \addlinespace
+  \multicolumn{5}{l}{\textbf{Sistema (health checks)}} \\
+  GET & /health & 8000 & 200 & No \\
+  GET & /health & 8001 & 200 & No \\
+  GET & /health & 8002 & 200 & No \\
+  \bottomrule
+  \multicolumn{5}{l}{\footnotesize * Llamado internamente por la API CMS; puede protegerse en producción.}
+\end{longtable}
+
+\vfill
+\hrule
+\vspace{0.3cm}
+\small
+\textbf{Total de endpoints:} 32 (19 CMS $+$ 8 Build $+$ 6 Métricas $-$ 1 auth compartido $+$ 3 health)\\
+\textbf{Stack:} FastAPI 0.162 · SQLAlchemy 2.1 · SQLite · PyJWT 2.15 · bcrypt 5.0 · httpx 0.28 \\
+\textbf{Python:} 3.14 (compatible con 3.11+)
+
+\end{document}

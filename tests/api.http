@@ -1,0 +1,350 @@
+# CMS Posts API - Peticiones de ejemplo
+# Extensión VS Code: REST Client (humao.rest-client)
+# Uso: Haz clic en "Send Request" encima de cada petición
+
+@base = http://localhost:8000
+@adminEmail = admin@test.com
+@editorEmail = editor@test.com
+@password = Test1234!
+
+# ============================================================
+# AUTENTICACIÓN
+# ============================================================
+
+### 1. Login como Admin
+# @name loginAdmin
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{password}}"
+}
+
+###
+@adminToken = {{loginAdmin.response.body.access_token}}
+
+### 2. Login como Editor
+# @name loginEditor
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{editorEmail}}",
+  "password": "{{password}}"
+}
+
+###
+@editorToken = {{loginEditor.response.body.access_token}}
+
+### ERR: Login con contraseña incorrecta → 401
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "MalPassword"
+}
+
+
+# ============================================================
+# HEALTH CHECK
+# ============================================================
+
+### Health check
+GET {{base}}/health
+
+
+# ============================================================
+# API AUTORES - ADMIN
+# ============================================================
+
+### 3. Crear autor
+POST {{base}}/api/v1/admin/authors
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Laura Martínez",
+  "email": "laura@example.com",
+  "bio": "Especialista en marketing digital"
+}
+
+### 4. Actualizar autor
+PUT {{base}}/api/v1/admin/authors/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Laura M. Actualizada",
+  "bio": "Bio actualizada con más detalles"
+}
+
+### 5. Ver autor por ID (admin)
+GET {{base}}/api/v1/admin/authors/1
+Authorization: Bearer {{adminToken}}
+
+### 6. Listar autores con búsqueda (admin)
+GET {{base}}/api/v1/admin/authors?page=1&limit=10&q=Ana
+Authorization: Bearer {{adminToken}}
+
+### 7. Eliminar autor (solo ADMIN)
+DELETE {{base}}/api/v1/admin/authors/99
+Authorization: Bearer {{adminToken}}
+
+### ERR: Editor intenta borrar autor → 403
+DELETE {{base}}/api/v1/admin/authors/1
+Authorization: Bearer {{editorToken}}
+
+### ERR: Autor no encontrado → 404
+GET {{base}}/api/v1/admin/authors/99999
+Authorization: Bearer {{adminToken}}
+
+### ERR: Email duplicado en autor → 409
+POST {{base}}/api/v1/admin/authors
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Autor Duplicado",
+  "email": "ana@example.com"
+}
+
+### ERR: Nombre de autor muy corto → 422
+POST {{base}}/api/v1/admin/authors
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "A",
+  "email": "valido@example.com"
+}
+
+### ERR: Sin token → 401
+GET {{base}}/api/v1/admin/authors
+
+
+# ============================================================
+# API AUTORES - PÚBLICO
+# ============================================================
+
+### 8. Listar autores (público, sin email)
+GET {{base}}/api/v1/authors?page=1&limit=5
+
+### 9. Ver autor por ID (público, sin email)
+GET {{base}}/api/v1/authors/1
+
+### ERR: Autor público no encontrado → 404
+GET {{base}}/api/v1/authors/99999
+
+
+# ============================================================
+# API CATEGORÍAS - ADMIN
+# ============================================================
+
+### 10. Crear categoría
+POST {{base}}/api/v1/admin/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Inteligencia Artificial",
+  "slug": "inteligencia-artificial"
+}
+
+### 11. Actualizar nombre de categoría
+PUT {{base}}/api/v1/admin/categories/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Tecnología Actualizada"
+}
+
+### 12. Ver categoría por ID (admin)
+GET {{base}}/api/v1/admin/categories/1
+Authorization: Bearer {{adminToken}}
+
+### 13. Listar categorías (admin)
+GET {{base}}/api/v1/admin/categories?page=1&limit=20
+Authorization: Bearer {{adminToken}}
+
+### 14. Eliminar categoría (solo ADMIN)
+DELETE {{base}}/api/v1/admin/categories/99
+Authorization: Bearer {{adminToken}}
+
+### ERR: Slug inmutable en PUT → 409
+PUT {{base}}/api/v1/admin/categories/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Nuevo nombre",
+  "slug": "nuevo-slug-no-permitido"
+}
+
+### ERR: Nombre de categoría duplicado (case-insensitive) → 409
+POST {{base}}/api/v1/admin/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "TECNOLOGÍA",
+  "slug": "tecnologia-dup"
+}
+
+### ERR: Slug con formato incorrecto → 422
+POST {{base}}/api/v1/admin/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nombre": "Cat Inválida",
+  "slug": "Slug Con Espacios"
+}
+
+### ERR: Editor intenta borrar categoría → 403
+DELETE {{base}}/api/v1/admin/categories/1
+Authorization: Bearer {{editorToken}}
+
+
+# ============================================================
+# API CATEGORÍAS - PÚBLICO
+# ============================================================
+
+### 15. Listar categorías (público)
+GET {{base}}/api/v1/categories?page=1&limit=20
+
+### 16. Ver categoría por slug (público)
+GET {{base}}/api/v1/categories/tecnologia
+
+### ERR: Categoría pública no encontrada → 404
+GET {{base}}/api/v1/categories/no-existe
+
+
+# ============================================================
+# API POSTS - ADMIN
+# ============================================================
+
+### 17. Crear post
+POST {{base}}/api/v1/admin/posts
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "titulo": "Cómo empezar con Python en 2027",
+  "slug": "como-empezar-python-2027",
+  "cuerpo": "Python sigue siendo uno de los lenguajes más populares del mundo. En esta guía te mostramos cómo dar tus primeros pasos de manera efectiva y divertida.",
+  "autor_id": 1,
+  "categoria_id": 1
+}
+
+### 18. Editar post (título y cuerpo)
+PUT {{base}}/api/v1/admin/posts/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "titulo": "Cómo empezar con Python en 2027 (Actualizado)",
+  "cuerpo": "Contenido actualizado con más información y ejemplos prácticos para principiantes."
+}
+
+### 19. Publicar post → BORRADOR a PUBLICADO
+POST {{base}}/api/v1/admin/posts/1/publish
+Authorization: Bearer {{adminToken}}
+
+### 20. Despublicar post → PUBLICADO a BORRADOR
+POST {{base}}/api/v1/admin/posts/1/unpublish
+Authorization: Bearer {{adminToken}}
+
+### 21. Archivar post → PUBLICADO a ARCHIVADO
+POST {{base}}/api/v1/admin/posts/1/archive
+Authorization: Bearer {{adminToken}}
+
+### 22. Eliminar post (solo BORRADOR sin historial)
+DELETE {{base}}/api/v1/admin/posts/99
+Authorization: Bearer {{adminToken}}
+
+### 23. Listar posts admin (todos los estados, con filtros)
+GET {{base}}/api/v1/admin/posts?estado=PUBLICADO&page=1&limit=10
+Authorization: Bearer {{adminToken}}
+
+### 24. Ver post por ID (admin)
+GET {{base}}/api/v1/admin/posts/1
+Authorization: Bearer {{adminToken}}
+
+### ERR: Post no encontrado → 404
+GET {{base}}/api/v1/admin/posts/99999
+Authorization: Bearer {{adminToken}}
+
+### ERR: Slug duplicado al crear → 409
+POST {{base}}/api/v1/admin/posts
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "titulo": "Post con slug ya usado",
+  "slug": "sqlalchemy-2-guia-inicio",
+  "cuerpo": "Este post tiene un slug que ya existe en la BD.",
+  "autor_id": 1,
+  "categoria_id": 1
+}
+
+### ERR: Enviar slug en PUT → 409
+PUT {{base}}/api/v1/admin/posts/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "titulo": "Título nuevo",
+  "slug": "slug-prohibido"
+}
+
+### ERR: Enviar estado en PUT → 422
+PUT {{base}}/api/v1/admin/posts/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "titulo": "Título nuevo",
+  "estado": "PUBLICADO"
+}
+
+### ERR: Título muy corto → 422
+POST {{base}}/api/v1/admin/posts
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "titulo": "Ah",
+  "slug": "titulo-corto",
+  "cuerpo": "Contenido válido",
+  "autor_id": 1,
+  "categoria_id": 1
+}
+
+### ERR: Publicar un post ya publicado → 409
+POST {{base}}/api/v1/admin/posts/3/publish
+Authorization: Bearer {{adminToken}}
+
+### ERR: Archivar un borrador → 409
+POST {{base}}/api/v1/admin/posts/1/archive
+Authorization: Bearer {{adminToken}}
+
+### ERR: Estado de filtro inválido → 422
+GET {{base}}/api/v1/admin/posts?estado=INVALIDO
+Authorization: Bearer {{adminToken}}
+
+
+# ============================================================
+# API POSTS - PÚBLICO
+# ============================================================
+
+### 25. Listar posts publicados (público)
+GET {{base}}/api/v1/posts?page=1&limit=10
+
+### 26. Ver post por slug (público)
+GET {{base}}/api/v1/posts/sqlalchemy-2-guia-inicio
+
+### ERR: Post no encontrado o no publicado → 404
+GET {{base}}/api/v1/posts/no-existe-o-borrador
