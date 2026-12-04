@@ -150,8 +150,22 @@ def _build_markdown_posts(db: Session, uploads_dir: Path = UPLOADS_DIR) -> dict[
     return out
 
 
-async def _push_markdown_to_github(cfg: SiteConfig, md_files: dict[str, bytes]) -> str:
-    """Sube posts/{slug}.md a la rama indicada (ej. main) de un repo Next.js/Markdown sin tocar otros archivos."""
+def _collect_unpublished_markdown_paths(db: Session) -> list[str]:
+    """Devuelve las rutas posts/{slug}.md de posts en el CMS que no están PUBLICADO (BORRADOR o ARCHIVADO)."""
+    posts = (
+        db.query(Post)
+        .filter(Post.estado != EstadoPostEnum.PUBLICADO)
+        .all()
+    )
+    return [f"posts/{p.slug}.md" for p in posts]
+
+
+async def _push_markdown_to_github(
+    cfg: SiteConfig,
+    md_files: dict[str, bytes],
+    delete_paths: list[str] | None = None,
+) -> str:
+    """Sincroniza posts/{slug}.md (publicados) y elimina de GitHub los archivados/borradores del CMS."""
     repo = cfg.github_repo.strip()
     branch = (cfg.github_branch or "main").strip()
     headers = {
@@ -159,6 +173,7 @@ async def _push_markdown_to_github(cfg: SiteConfig, md_files: dict[str, bytes]) 
         "Accept": "application/vnd.github+json",
     }
     updated = 0
+    deleted = 0
     async with httpx.AsyncClient(timeout=15.0) as client:
         for rel_path, raw_bytes in md_files.items():
             url = f"https://api.github.com/repos/{repo}/contents/{rel_path}"
@@ -182,7 +197,33 @@ async def _push_markdown_to_github(cfg: SiteConfig, md_files: dict[str, bytes]) 
             if put_r.status_code not in (200, 201):
                 raise RuntimeError(f"GitHub HTTP {put_r.status_code}: {put_r.text[:120]}")
             updated += 1
-    return f"Markdown sincronizado en {repo} ({branch}): {updated} actualizado(s), {len(md_files)} total"
+
+        for rel_path in delete_paths or []:
+            if rel_path in md_files:
+                continue
+            url = f"https://api.github.com/repos/{repo}/contents/{rel_path}"
+            get_r = await client.get(url, params={"ref": branch}, headers=headers)
+            if get_r.status_code == 200:
+                sha = get_r.json().get("sha")
+                if sha:
+                    del_r = await client.request(
+                        "DELETE",
+                        url,
+                        json={
+                            "message": f"CMS archive/unpublish: {rel_path}",
+                            "sha": sha,
+                            "branch": branch,
+                        },
+                        headers=headers,
+                    )
+                    if del_r.status_code not in (200, 204):
+                        raise RuntimeError(f"GitHub DELETE HTTP {del_r.status_code}: {del_r.text[:120]}")
+                    deleted += 1
+
+    return (
+        f"Markdown sincronizado en {repo} ({branch}): "
+        f"{updated} actualizado(s), {deleted} eliminado(s), {len(md_files)} total"
+    )
 
 
 async def run_build_and_log(db_factory, triggered_by: str = "manual"):
@@ -205,7 +246,8 @@ async def run_build_and_log(db_factory, triggered_by: str = "manual"):
         if provider == "github_markdown" and cfg and cfg.github_token and cfg.github_repo and "/" in cfg.github_repo:
             try:
                 md_files = _build_markdown_posts(db)
-                message = await _push_markdown_to_github(cfg, md_files)
+                delete_paths = _collect_unpublished_markdown_paths(db)
+                message = await _push_markdown_to_github(cfg, md_files, delete_paths)
             except Exception as e:
                 status = BuildStatusEnum.FAILED
                 message = f"Error GitHub Markdown: {str(e)[:180]}"

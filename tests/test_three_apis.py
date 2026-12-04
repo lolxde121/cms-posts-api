@@ -229,3 +229,39 @@ def test_markdown_sync_rewrites_local_uploads(tmp_path):
     assert rewritten_cover == "/uploads/cover_abc123.png"
     assert rewritten_body == "Mira ![img](/uploads/cover_abc123.png)"
     assert assets.get("public/uploads/cover_abc123.png") == b"PNGDATA"
+
+
+def test_archived_post_listed_for_github_deletion(clients):
+    import time
+    from shared.database import SessionLocal
+    from api_build.routers.deploy import _collect_unpublished_markdown_paths
+
+    cms, _, _ = clients
+    admin_hdrs = _login(cms, "admin@test.com")
+    cats = cms.get("/api/v1/admin/categories", headers=admin_hdrs).json()["items"]
+    auths = cms.get("/api/v1/admin/authors", headers=admin_hdrs).json()["items"]
+
+    slug = f"arch-del-{int(time.time())}"
+    r_post = cms.post(
+        "/api/v1/admin/posts",
+        headers=admin_hdrs,
+        json={
+            "titulo": "Post para archivar",
+            "slug": slug,
+            "cuerpo": "Contenido",
+            "autor_id": auths[0]["autor_id"],
+            "categoria_id": cats[0]["categoria_id"],
+        },
+    )
+    assert r_post.status_code == 201
+    post_id = r_post.json()["post_id"]
+    assert cms.post(f"/api/v1/admin/posts/{post_id}/publish", headers=admin_hdrs).status_code == 200
+    assert cms.post(f"/api/v1/admin/posts/{post_id}/archive", headers=admin_hdrs).status_code == 200
+
+    db = SessionLocal()
+    try:
+        paths = _collect_unpublished_markdown_paths(db)
+    finally:
+        db.close()
+
+    assert f"posts/{slug}.md" in paths
