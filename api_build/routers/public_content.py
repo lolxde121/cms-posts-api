@@ -34,7 +34,8 @@ def list_posts(page: int = Query(1, ge=1), limit: int = Query(20, ge=1, le=100),
     posts = q.offset((page - 1) * limit).limit(limit).all()
     return {
         "items": [{
-            "post_id": p.id, "titulo": p.titulo, "slug": p.slug, "cuerpo": p.cuerpo,
+            "post_id": p.id, "titulo": p.titulo, "subtitulo": p.subtitulo,
+            "slug": p.slug, "cuerpo": p.cuerpo, "cover_image": p.cover_image,
             "autor": {"autor_id": p.author.id, "nombre": p.author.nombre},
             "categoria": {"categoria_id": p.category.id, "nombre": p.category.nombre, "slug": p.category.slug},
             "publicado_en": fmt_dt(p.publicado_en),
@@ -53,7 +54,8 @@ def get_post(slug: str, db: Session = Depends(get_db)):
     if not p:
         raise HTTPException(404, "Post no encontrado")
     return {
-        "post_id": p.id, "titulo": p.titulo, "slug": p.slug, "cuerpo": p.cuerpo,
+        "post_id": p.id, "titulo": p.titulo, "subtitulo": p.subtitulo,
+        "slug": p.slug, "cuerpo": p.cuerpo, "cover_image": p.cover_image,
         "autor": {"autor_id": p.author.id, "nombre": p.author.nombre},
         "categoria": {"categoria_id": p.category.id, "nombre": p.category.nombre, "slug": p.category.slug},
         "publicado_en": fmt_dt(p.publicado_en),

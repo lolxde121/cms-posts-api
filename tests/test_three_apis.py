@@ -152,3 +152,80 @@ def test_e2e_post_publish_build_and_metrics(clients):
     r_src = metrics.get("/api/v1/metrics/traffic-sources", headers=admin_hdrs)
     assert r_src.status_code == 200
     assert "items" in r_src.json()
+
+
+def test_static_images_and_public_cover(clients):
+    import time
+    from api_build.services.static_generator import _md_to_html
+
+    cms, build, _ = clients
+    rendered = _md_to_html(
+        "Texto con ![foto](https://example.com/a.png) y [enlace](https://example.com) "
+        "y ![xss](javascript:alert(1))"
+    )
+    assert '<img class="body-img" src="https://example.com/a.png" alt="foto" />' in rendered
+    assert '<a href="https://example.com" target="_blank" rel="noopener noreferrer">enlace</a>' in rendered
+    assert 'src="javascript:' not in rendered
+    assert "![xss](javascript:alert(1))" in rendered
+
+    admin_hdrs = _login(cms, "admin@test.com")
+    cats = cms.get("/api/v1/admin/categories", headers=admin_hdrs).json()["items"]
+    auths = cms.get("/api/v1/admin/authors", headers=admin_hdrs).json()["items"]
+
+    slug = f"img-test-{int(time.time())}"
+    cover_url = "https://example.com/cover.jpg"
+    body_img_url = "https://example.com/inline.png"
+    r_post = cms.post(
+        "/api/v1/admin/posts",
+        headers=admin_hdrs,
+        json={
+            "titulo": "Post con imágenes",
+            "subtitulo": "Probando portada e inline",
+            "slug": slug,
+            "cuerpo": f"Intro\n\n![inline]({body_img_url})\n\nFin.",
+            "cover_image": cover_url,
+            "autor_id": auths[0]["autor_id"],
+            "categoria_id": cats[0]["categoria_id"],
+        },
+    )
+    assert r_post.status_code == 201, r_post.text
+    post_id = r_post.json()["post_id"]
+
+    r_pub = cms.post(f"/api/v1/admin/posts/{post_id}/publish", headers=admin_hdrs)
+    assert r_pub.status_code == 200, r_pub.text
+
+    r_public = build.get(f"/api/v1/posts/{slug}")
+    assert r_public.status_code == 200
+    assert r_public.json()["cover_image"] == cover_url
+
+    r_list = build.get("/api/v1/posts")
+    assert r_list.status_code == 200
+    matched = [p for p in r_list.json()["items"] if p["slug"] == slug]
+    assert matched and matched[0]["cover_image"] == cover_url
+
+    r_trig = build.post("/api/v1/build/trigger", json={"triggered_by": slug})
+    assert r_trig.status_code in (200, 202), r_trig.text
+
+    r_idx = build.get("/site/")
+    assert r_idx.status_code == 200
+    assert f'<img class="card-cover" src="{cover_url}"' in r_idx.text
+
+    r_page = build.get(f"/site/posts/{slug}.html")
+    assert r_page.status_code == 200
+    assert f'<img class="cover" src="{cover_url}"' in r_page.text
+    assert f'<img class="body-img" src="{body_img_url}" alt="inline" />' in r_page.text
+
+
+def test_markdown_sync_rewrites_local_uploads(tmp_path):
+    from api_build.routers.deploy import _rewrite_upload_urls
+
+    img_file = tmp_path / "cover_abc123.png"
+    img_file.write_bytes(b"PNGDATA")
+    assets = {}
+
+    rewritten_cover = _rewrite_upload_urls("http://localhost:8001/uploads/cover_abc123.png", assets, tmp_path)
+    rewritten_body = _rewrite_upload_urls("Mira ![img](http://127.0.0.1:8001/uploads/cover_abc123.png)", assets, tmp_path)
+
+    assert rewritten_cover == "/uploads/cover_abc123.png"
+    assert rewritten_body == "Mira ![img](/uploads/cover_abc123.png)"
+    assert assets.get("public/uploads/cover_abc123.png") == b"PNGDATA"

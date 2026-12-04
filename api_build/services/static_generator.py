@@ -13,6 +13,39 @@ from shared.models import Post, SiteConfig, EstadoPostEnum
 OUTPUT_DIR = Path("dist_static")
 
 
+def _safe_url(raw_url: str) -> str | None:
+    """Valida que la URL use http(s) o ruta relativa antes de renderizarla."""
+    u = html.unescape(raw_url.strip())
+    if u.startswith(("https://", "http://", "/")):
+        return html.escape(u, quote=True)
+    return None
+
+
+def _render_inline_md(raw: str) -> str:
+    """Convierte sintaxis Markdown en línea (imágenes, enlaces, negrita, cursiva, código)."""
+    esc = html.escape(raw)
+    esc = re.sub(
+        r"!\[([^\]]*)\]\(([^)\s]+)\)",
+        lambda m: (
+            f'<img class="body-img" src="{u}" alt="{m.group(1)}" />'
+            if (u := _safe_url(m.group(2))) else m.group(0)
+        ),
+        esc,
+    )
+    esc = re.sub(
+        r"\[([^\]]+)\]\(([^)\s]+)\)",
+        lambda m: (
+            f'<a href="{u}" target="_blank" rel="noopener noreferrer">{m.group(1)}</a>'
+            if (u := _safe_url(m.group(2))) else m.group(0)
+        ),
+        esc,
+    )
+    esc = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc)
+    esc = re.sub(r"\*(.+?)\*", r"<em>\1</em>", esc)
+    esc = re.sub(r"`([^`]+)`", r"<code>\1</code>", esc)
+    return esc
+
+
 def _md_to_html(text: str) -> str:
     """Conversor ligero de Markdown a HTML seguro para el sitio estático."""
     if not text:
@@ -33,21 +66,17 @@ def _md_to_html(text: str) -> str:
         if line.startswith("@@CODE_") and line.endswith("@@"):
             lines.append(line)
         elif line.startswith("### "):
-            lines.append(f"<h3>{html.escape(line[4:])}</h3>")
+            lines.append(f"<h3>{_render_inline_md(line[4:])}</h3>")
         elif line.startswith("## "):
-            lines.append(f"<h2>{html.escape(line[3:])}</h2>")
+            lines.append(f"<h2>{_render_inline_md(line[3:])}</h2>")
         elif line.startswith("# "):
-            lines.append(f"<h1>{html.escape(line[2:])}</h1>")
+            lines.append(f"<h1>{_render_inline_md(line[2:])}</h1>")
         elif line.startswith("> "):
-            lines.append(f"<blockquote>{html.escape(line[2:])}</blockquote>")
+            lines.append(f"<blockquote>{_render_inline_md(line[2:])}</blockquote>")
         elif line.startswith("- ") or line.startswith("* "):
-            lines.append(f"<li>{html.escape(line[2:])}</li>")
+            lines.append(f"<li>{_render_inline_md(line[2:])}</li>")
         elif line:
-            esc = html.escape(line)
-            esc = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc)
-            esc = re.sub(r"\*(.+?)\*", r"<em>\1</em>", esc)
-            esc = re.sub(r"`([^`]+)`", r"<code>\1</code>", esc)
-            lines.append(f"<p>{esc}</p>")
+            lines.append(f"<p>{_render_inline_md(line)}</p>")
 
     out = "\n".join(lines)
     for idx, blk in enumerate(blocks):
@@ -69,6 +98,8 @@ _BASE_CSS = """
   .sub { color: var(--muted); font-size: 1.05rem; margin-bottom: 20px; }
   .meta { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
   img.cover { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; border: 1px solid var(--border); }
+  img.card-cover { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; border: 1px solid var(--border); display: block; }
+  img.body-img { max-width: 100%; height: auto; border-radius: 12px; margin: 16px 0; border: 1px solid var(--border); display: block; }
   blockquote { border-left: 3px solid var(--accent); margin: 16px 0; padding-left: 14px; color: var(--muted); font-style: italic; }
   .code-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; margin: 16px 0; overflow: hidden; }
   .code-lang { font-size: 11px; color: var(--muted); padding: 8px 14px 0; font-family: monospace; }
@@ -172,9 +203,14 @@ def generate_static_site(db: Session, output_dir: Path = OUTPUT_DIR) -> list[Pat
         post_file.write_text(post_html, encoding="utf-8")
         generated.append(post_file)
 
+        card_cover_html = (
+            f'<img class="card-cover" src="{html.escape(post.cover_image)}" alt="{html.escape(post.titulo)}" />'
+            if post.cover_image else ""
+        )
         cards_html.append(f"""
     <article class="card">
       <a class="post-link" href="posts/{post.slug}.html">
+        {card_cover_html}
         <div class="cat">{cat_name} · {pub_date}</div>
         <h2 style="margin:6px 0 8px;">{html.escape(post.titulo)}</h2>
         {sub_html}

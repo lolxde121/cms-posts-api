@@ -4,6 +4,7 @@ Generación del sitio estático, despliegue real (GitHub Pages / Vercel / local)
 """
 import base64
 import os
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -104,12 +105,32 @@ async def _push_files_to_github(cfg: SiteConfig, files: list[Path]) -> str:
     return f"Publicado en https://{owner}.github.io/{rname}/ ({len(files)} archivos)"
 
 
+UPLOADS_DIR = Path(__file__).resolve().parents[2] / "uploads"
+_UPLOAD_URL_RE = re.compile(r"(?:https?://[^/\s)\"']+)?/uploads/([A-Za-z0-9._-]+)")
+
+
 def _yaml_escape(text: str) -> str:
     return (text or "").replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ").strip()
 
 
-def _build_markdown_posts(db: Session) -> dict[str, bytes]:
-    """Convierte los posts PUBLICADOS en archivos posts/{slug}.md compatibles con Next.js (gray-matter)."""
+def _rewrite_upload_urls(text: str, out: dict[str, bytes], uploads_dir: Path = UPLOADS_DIR) -> str:
+    """Reescribe URLs locales /uploads/... a rutas públicas de Next.js y adjunta los binarios."""
+    if not text:
+        return text
+
+    def _replace(match: re.Match) -> str:
+        filename = match.group(1)
+        local_file = uploads_dir / filename
+        if local_file.is_file():
+            out[f"public/uploads/{filename}"] = local_file.read_bytes()
+            return f"/uploads/{filename}"
+        return match.group(0)
+
+    return _UPLOAD_URL_RE.sub(_replace, text)
+
+
+def _build_markdown_posts(db: Session, uploads_dir: Path = UPLOADS_DIR) -> dict[str, bytes]:
+    """Convierte los posts PUBLICADOS en archivos posts/{slug}.md y adjunta imágenes locales en public/uploads/."""
     posts = (
         db.query(Post)
         .filter(Post.estado == EstadoPostEnum.PUBLICADO)
@@ -121,7 +142,10 @@ def _build_markdown_posts(db: Session) -> dict[str, bytes]:
         dt = (p.publicado_en or p.creado_en or datetime.now(timezone.utc)).strftime("%Y-%m-%d")
         desc = _yaml_escape(p.seo_description or p.subtitulo or p.titulo)
         title = _yaml_escape(p.titulo)
-        md = f'---\ntitle: "{title}"\ndate: "{dt}"\ndescription: "{desc}"\n---\n\n{p.cuerpo or ""}\n'
+        cover_url = _rewrite_upload_urls(p.cover_image or "", out, uploads_dir)
+        body_md = _rewrite_upload_urls(p.cuerpo or "", out, uploads_dir)
+        cover_line = f'cover_image: "{_yaml_escape(cover_url)}"\n' if cover_url else ""
+        md = f'---\ntitle: "{title}"\ndate: "{dt}"\ndescription: "{desc}"\n{cover_line}---\n\n{body_md}\n'
         out[f"posts/{p.slug}.md"] = md.encode("utf-8")
     return out
 
@@ -193,12 +217,13 @@ async def run_build_and_log(db_factory, triggered_by: str = "manual"):
                 message = f"Error GitHub Pages: {str(e)[:180]}"
         elif webhook_url and webhook_url.strip():
             try:
-                async with httpx.AsyncClient(timeout=5.0) as client:
+                async with httpx.AsyncClient(timeout=15.0) as client:
                     r = await client.post(webhook_url.strip())
                     message = f"Webhook Vercel/Deploy OK (HTTP {r.status_code}) · {len(files)} HTML"
             except Exception as e:
                 status = BuildStatusEnum.FAILED
-                message = f"Error webhook: {str(e)[:180]}"
+                err_detail = str(e) or type(e).__name__
+                message = f"Error webhook: {err_detail[:180]}"
 
         duration = int((time.time() - t0) * 1000)
         log.status = status
