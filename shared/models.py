@@ -168,3 +168,24 @@ class BuildLog(Base):
     duration_ms = Column(Integer, nullable=True)
     iniciado_en = Column(DateTime, default=utcnow, nullable=False, index=True)
     terminado_en = Column(DateTime, nullable=True)
+
+
+class LandingContent(Base):
+    """
+    Contenido administrable de la landing page (perfil, estadísticas, cursos y proyectos).
+    Un único registro por instancia (id=1).
+    """
+    __tablename__ = "landing_contents"
+    id = Column(Integer, primary_key=True, default=1)
+    hero_name = Column(String(120), nullable=False)
+    hero_role = Column(String(160), nullable=False)
+    hero_bio = Column(Text, nullable=False)
+    avatar_url = Column(String(500), nullable=True)
+    email = Column(String(160), nullable=True)
+    github_url = Column(String(300), nullable=True)
+    blog_url = Column(String(300), nullable=True)
+    landing_url = Column(String(300), nullable=True)
+    stats_json = Column(Text, nullable=False, default="[]")
+    courses_json = Column(Text, nullable=False, default="[]")
+    projects_json = Column(Text, nullable=False, default="[]")
+    actualizado_en = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)

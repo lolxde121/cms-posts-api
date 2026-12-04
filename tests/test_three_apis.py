@@ -265,3 +265,38 @@ def test_archived_post_listed_for_github_deletion(clients):
         db.close()
 
     assert f"posts/{slug}.md" in paths
+
+
+def test_landing_admin_and_public_endpoints(clients):
+    cms, build, _ = clients
+    admin_hdrs = _login(cms, "admin@test.com")
+    editor_hdrs = _login(cms, "editor@test.com")
+
+    r_get = cms.get("/api/v1/admin/site/landing", headers=editor_hdrs)
+    assert r_get.status_code == 200, r_get.text
+    original = r_get.json()
+    assert "hero_name" in original and isinstance(original["courses"], list)
+
+    r_forbid = cms.put(
+        "/api/v1/admin/site/landing",
+        headers=editor_hdrs,
+        json={"hero_name": "Hack"},
+    )
+    assert r_forbid.status_code == 403
+
+    updated_payload = {
+        **original,
+        "hero_role": "Full-Stack Developer & Cloud",
+        "stats": [{"num": "8+", "label": "Certificaciones"}],
+    }
+    r_put = cms.put("/api/v1/admin/site/landing", headers=admin_hdrs, json=updated_payload)
+    assert r_put.status_code == 200, r_put.text
+    assert r_put.json()["hero_role"] == "Full-Stack Developer & Cloud"
+
+    r_pub = build.get("/api/v1/landing")
+    assert r_pub.status_code == 200, r_pub.text
+    assert r_pub.json()["hero_role"] == "Full-Stack Developer & Cloud"
+    assert r_pub.json()["stats"] == [{"num": "8+", "label": "Certificaciones"}]
+
+    # Restaurar valores previos para no alterar la BD local
+    cms.put("/api/v1/admin/site/landing", headers=admin_hdrs, json=original)

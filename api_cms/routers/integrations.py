@@ -1,15 +1,17 @@
 """
 api_cms/routers/integrations.py
 Gestión de la configuración del sitio e integraciones externas:
-GitHub Pages, Vercel, Google Analytics, Google Ads.
-Un único registro en site_configs (id=1).
+GitHub Pages, Vercel, Google Analytics, Google Ads y contenido de la Landing.
+Un único registro en site_configs (id=1) y landing_contents (id=1).
 """
+import json
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from shared.database import get_db
 from shared.models import SiteConfig, User
 from shared.auth import require_admin, require_admin_or_editor
 from shared.errors import fmt_dt
+from shared.landing_defaults import get_or_create_landing, landing_to_dict
 
 router = APIRouter(prefix="/api/v1/admin/site", tags=["CMS · Configuración del sitio"])
 
@@ -103,3 +105,26 @@ def list_templates(cu: User = Depends(require_admin_or_editor)):
             },
         ]
     }
+
+
+@router.get("/landing", summary="Obtener contenido administrable de la landing")
+def get_landing(db: Session = Depends(get_db), cu: User = Depends(require_admin_or_editor)):
+    return landing_to_dict(get_or_create_landing(db))
+
+
+@router.put("/landing", summary="Actualizar contenido administrable de la landing (admin)")
+def update_landing(body: dict, db: Session = Depends(get_db), cu: User = Depends(require_admin)):
+    row = get_or_create_landing(db)
+    for field in ["hero_name", "hero_role", "hero_bio", "avatar_url", "email", "github_url", "blog_url", "landing_url"]:
+        if field in body and body[field] is not None:
+            setattr(row, field, str(body[field]).strip())
+
+    for key, attr in [("stats", "stats_json"), ("courses", "courses_json"), ("projects", "projects_json")]:
+        if key in body:
+            if not isinstance(body[key], list):
+                raise HTTPException(422, f"'{key}' debe ser una lista")
+            setattr(row, attr, json.dumps(body[key], ensure_ascii=False))
+
+    db.commit()
+    db.refresh(row)
+    return landing_to_dict(row)

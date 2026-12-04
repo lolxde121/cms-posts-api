@@ -8,8 +8,9 @@ Endpoints públicos que consume el generador de sitios estáticos:
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 from shared.database import get_db
-from shared.models import Post, Author, Category, EstadoPostEnum
+from shared.models import Post, Author, Category, EstadoPostEnum, LandingContent
 from shared.errors import fmt_dt
+from shared.landing_defaults import landing_to_dict
 
 router = APIRouter(tags=["Build · Contenido Público"])
 
@@ -102,3 +103,12 @@ def get_category(slug: str, db: Session = Depends(get_db)):
     if not c:
         raise HTTPException(404, "Categoría no encontrada")
     return {"categoria_id": c.id, "nombre": c.nombre, "slug": c.slug}
+
+
+# ─── Contenido público de la Landing ──────────────────────────────────────────
+
+@router.get("/api/v1/landing", summary="Contenido público de la landing page")
+def get_public_landing(db: Session = Depends(get_db)):
+    """Devuelve perfil, estadísticas, cursos y proyectos administrados desde el CMS."""
+    row = db.get(LandingContent, 1)
+    return landing_to_dict(row)
