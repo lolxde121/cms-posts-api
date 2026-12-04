@@ -119,7 +119,12 @@ def update_landing(body: dict, db: Session = Depends(get_db), cu: User = Depends
         if field in body and body[field] is not None:
             setattr(row, field, str(body[field]).strip())
 
-    for key, attr in [("stats", "stats_json"), ("courses", "courses_json"), ("projects", "projects_json")]:
+    for key, attr in [
+        ("stats", "stats_json"),
+        ("courses", "courses_json"),
+        ("projects", "projects_json"),
+        ("events", "events_json"),
+    ]:
         if key in body:
             if not isinstance(body[key], list):
                 raise HTTPException(422, f"'{key}' debe ser una lista")

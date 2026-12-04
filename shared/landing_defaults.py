@@ -5,6 +5,7 @@ Compartido entre api_cms (edición admin) y api_build (lectura pública).
 """
 import json
 from copy import deepcopy
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from shared.errors import fmt_dt
 
@@ -220,7 +221,16 @@ DEFAULT_LANDING_DATA = {
             ],
         },
     ],
+    "events": [],
 }
+
+
+def ensure_landing_columns(bind) -> None:
+    """Agrega columnas nuevas a landing_contents en bases SQLite ya existentes."""
+    with bind.begin() as conn:
+        cols = {row[1] for row in conn.execute(text("PRAGMA table_info(landing_contents)"))}
+        if cols and "events_json" not in cols:
+            conn.execute(text("ALTER TABLE landing_contents ADD COLUMN events_json TEXT NOT NULL DEFAULT '[]'"))
 
 
 def _loads_list(raw: str | None, fallback: list) -> list:
@@ -237,6 +247,7 @@ def get_or_create_landing(db: Session):
     """Obtiene el registro único de LandingContent (id=1) o lo inicializa con defaults."""
     from shared.models import LandingContent
 
+    ensure_landing_columns(db.get_bind())
     row = db.get(LandingContent, 1)
     if not row:
         d = DEFAULT_LANDING_DATA
@@ -253,6 +264,7 @@ def get_or_create_landing(db: Session):
             stats_json=json.dumps(d["stats"], ensure_ascii=False),
             courses_json=json.dumps(d["courses"], ensure_ascii=False),
             projects_json=json.dumps(d["projects"], ensure_ascii=False),
+            events_json=json.dumps(d["events"], ensure_ascii=False),
         )
         db.add(row)
         db.commit()
@@ -277,5 +289,6 @@ def landing_to_dict(row) -> dict:
         "stats": _loads_list(row.stats_json, d["stats"]),
         "courses": _loads_list(row.courses_json, d["courses"]),
         "projects": _loads_list(row.projects_json, d["projects"]),
+        "events": _loads_list(getattr(row, "events_json", None), d["events"]),
         "actualizado_en": fmt_dt(row.actualizado_en),
     }

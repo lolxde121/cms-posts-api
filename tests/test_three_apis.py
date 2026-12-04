@@ -288,15 +288,30 @@ def test_landing_admin_and_public_endpoints(clients):
         **original,
         "hero_role": "Full-Stack Developer & Cloud",
         "stats": [{"num": "8+", "label": "Certificaciones"}],
+        "events": [
+            {
+                "title": "AWS Community Day México",
+                "organizer": "AWS User Group",
+                "location": "CDMX",
+                "date": "Nov 2026",
+                "type": "Asistente",
+                "description": "Charlas de infraestructura cloud y serverless.",
+                "url": "https://example.com/aws-day",
+                "image_url": "",
+            }
+        ],
     }
     r_put = cms.put("/api/v1/admin/site/landing", headers=admin_hdrs, json=updated_payload)
     assert r_put.status_code == 200, r_put.text
     assert r_put.json()["hero_role"] == "Full-Stack Developer & Cloud"
+    assert len(r_put.json()["events"]) == 1
+    assert r_put.json()["events"][0]["title"] == "AWS Community Day México"
 
     r_pub = build.get("/api/v1/landing")
     assert r_pub.status_code == 200, r_pub.text
     assert r_pub.json()["hero_role"] == "Full-Stack Developer & Cloud"
     assert r_pub.json()["stats"] == [{"num": "8+", "label": "Certificaciones"}]
+    assert r_pub.json()["events"][0]["title"] == "AWS Community Day México"
 
     # Restaurar valores previos para no alterar la BD local
     cms.put("/api/v1/admin/site/landing", headers=admin_hdrs, json=original)

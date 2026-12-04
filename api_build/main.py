@@ -27,7 +27,9 @@ CORS_ORIGINS = os.getenv(
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from shared import models
+    from shared.landing_defaults import ensure_landing_columns
     Base.metadata.create_all(bind=engine)
+    ensure_landing_columns(engine)
     db = SessionLocal()
     try:
         generate_static_site(db)

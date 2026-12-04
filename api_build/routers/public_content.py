@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 from shared.database import get_db
 from shared.models import Post, Author, Category, EstadoPostEnum, LandingContent
 from shared.errors import fmt_dt
-from shared.landing_defaults import landing_to_dict
+from shared.landing_defaults import landing_to_dict, ensure_landing_columns
 
 router = APIRouter(tags=["Build · Contenido Público"])
 
@@ -109,6 +109,7 @@ def get_category(slug: str, db: Session = Depends(get_db)):
 
 @router.get("/api/v1/landing", summary="Contenido público de la landing page")
 def get_public_landing(db: Session = Depends(get_db)):
-    """Devuelve perfil, estadísticas, cursos y proyectos administrados desde el CMS."""
+    """Devuelve perfil, estadísticas, cursos, proyectos y eventos administrados desde el CMS."""
+    ensure_landing_columns(db.get_bind())
     row = db.get(LandingContent, 1)
     return landing_to_dict(row)

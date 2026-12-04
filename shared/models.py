@@ -188,4 +188,5 @@ class LandingContent(Base):
     stats_json = Column(Text, nullable=False, default="[]")
     courses_json = Column(Text, nullable=False, default="[]")
     projects_json = Column(Text, nullable=False, default="[]")
+    events_json = Column(Text, nullable=False, default="[]")
     actualizado_en = Column(DateTime, default=utcnow, onupdate=utcnow, nullable=False)
